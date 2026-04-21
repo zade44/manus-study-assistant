@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SoundGenerator } from '@/lib/soundGenerator';
 
 /* Design: Stark Modernity - Large crimson timer display with smooth transitions */
 
@@ -57,22 +58,8 @@ export default function PomodoroTimer({ onSessionComplete, onBreakComplete }: Po
   }, [isRunning, minutes, seconds, isBreak, sessionsCompleted, onSessionComplete, onBreakComplete]);
 
   const playNotificationSound = () => {
-    // Simple beep sound using Web Audio API
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-
-    oscillator.frequency.value = 800;
-    oscillator.type = 'sine';
-
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
+    // Play gentle bell sound for session completion
+    SoundGenerator.playGentleBell();
   };
 
   const toggleTimer = () => {
@@ -96,42 +83,42 @@ export default function PomodoroTimer({ onSessionComplete, onBreakComplete }: Po
   const statusText = isBreak ? 'وقت الراحة' : 'وقت الدراسة';
 
   return (
-    <div className={`flex flex-col items-center justify-center p-8 rounded-2xl border-2 ${borderColor} ${bgColor} transition-all duration-300`}>
+    <div className={`flex flex-col items-center justify-center p-4 md:p-8 rounded-2xl border-2 ${borderColor} ${bgColor} transition-all duration-300`}>
       {/* Status */}
-      <h2 className="text-2xl font-bold text-slate-700 mb-4">{statusText}</h2>
+      <h2 className="text-lg md:text-2xl font-bold text-slate-700 mb-4">{statusText}</h2>
 
-      {/* Large Timer Display */}
-      <div className={`text-9xl font-bold font-mono ${timerColor} mb-8 transition-colors duration-300 drop-shadow-lg`}>
+      {/* Large Timer Display - Responsive */}
+      <div className={`text-6xl md:text-9xl font-bold font-mono ${timerColor} mb-6 md:mb-8 transition-colors duration-300 drop-shadow-lg`}>
         {formatTime(minutes, seconds)}
       </div>
 
       {/* Sessions Counter */}
-      <p className="text-lg text-slate-600 mb-6">
+      <p className="text-base md:text-lg text-slate-600 mb-4 md:mb-6">
         الجلسات المكتملة: <span className="font-bold text-red-600">{sessionsCompleted}</span>
       </p>
 
       {/* Controls */}
-      <div className="flex gap-4 mb-6">
+      <div className="flex gap-2 md:gap-4 mb-4 md:mb-6 w-full">
         <Button
           onClick={toggleTimer}
-          className={`${isRunning ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'} text-white px-8 py-3 rounded-lg font-semibold flex items-center gap-2 transition-all`}
+          className={`flex-1 ${isRunning ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'} text-white py-2 md:py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all text-sm md:text-base`}
         >
           {isRunning ? (
             <>
-              <Pause size={20} /> إيقاف مؤقت
+              <Pause size={18} className="md:w-5 md:h-5" /> إيقاف
             </>
           ) : (
             <>
-              <Play size={20} /> ابدأ
+              <Play size={18} className="md:w-5 md:h-5" /> ابدأ
             </>
           )}
         </Button>
 
         <Button
           onClick={resetTimer}
-          className="bg-slate-400 hover:bg-slate-500 text-white px-8 py-3 rounded-lg font-semibold flex items-center gap-2 transition-all"
+          className="flex-1 bg-slate-400 hover:bg-slate-500 text-white py-2 md:py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all text-sm md:text-base"
         >
-          <RotateCcw size={20} /> إعادة تعيين
+          <RotateCcw size={18} className="md:w-5 md:h-5" /> إعادة
         </Button>
       </div>
 
@@ -146,8 +133,8 @@ export default function PomodoroTimer({ onSessionComplete, onBreakComplete }: Po
       </div>
 
       {/* Motivational Message */}
-      <p className="text-sm text-slate-500 italic text-center">
-        {isRunning ? '⚡ ركز الآن، مستقبلك يشكرك' : '🎯 جاهز للبدء؟'}
+      <p className="text-xs md:text-sm text-slate-500 italic text-center">
+        {isRunning ? '⚡ ركز الآن، أنت تستثمر في مستقبلك' : '🎯 جاهز للبدء؟'}
       </p>
     </div>
   );

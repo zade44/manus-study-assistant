@@ -1,30 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, X } from 'lucide-react';
+import { Heart, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SoundGenerator } from '@/lib/soundGenerator';
 
 interface Alert {
   id: string;
   message: string;
-  type: 'harsh' | 'encouraging' | 'warning';
+  type: 'spiritual' | 'encouraging' | 'reminder';
   timestamp: Date;
 }
 
-const harshMessages = [
-  'تخيل نفسك بعد 20 سنة كفاشل تام. هل ستندم على إهدار هذا اليوم بالذات؟',
-  'كل ثانية تضيعها الآن هي ثانية من مستقبلك تختفي. هل تريد حقاً أن تضيعها؟',
-  'بينما أنت تتأخر، هناك آخرون يدرسون ويتقدمون. أين ستكون أنت بعد سنة؟',
-  'الفشل ليس خياراً. الآن هو وقت العمل الجاد، وليس وقت الراحة.',
-  'تذكر: لا أحد سيعطيك ما تستحقه. عليك أن تأخذه بنفسك من خلال العمل الجاد.',
-  'هل تريد أن تكون من أفضل الطلاب؟ إذاً لا تتصرف مثل الأسوأ.',
-  'الألم الآن أم الندم لاحقاً؟ اختر الآن.',
-  'كل دقيقة تقضيها في الدراسة الآن هي استثمار في مستقبلك. لا تضيع فرصتك.',
+const spiritualMessages = [
+  'قال تعالى: "يرفع الله الذين آمنوا منكم والذين أوتوا العلم درجات" - العلم رفعة وشرف',
+  'تذكر: العلم فريضة على كل مسلم ومسلمة. أنت تؤدي واجباً دينياً بدراستك',
+  'قال النبي ﷺ: "من يرد الله به خيراً يفقهه في الدين" - الفهم والعلم من خير الله',
+  'أنت تستثمر في نفسك لخدمة أمتك. هذا عمل عظيم وشريف',
+  'قال تعالى: "وقل رب زدني علماً" - ادعُ الله أن يزيدك علماً ويوفقك',
+  'تذكر مسؤوليتك أمام الله في استثمار وقتك وعقلك الذي وهبك إياه',
+  'قال تعالى: "إن الله مع الصابرين" - استمر بصبر وثقة بالله',
+  'الشباب المسلم الذي يسعى للعلم يبني مستقبلاً مشرقاً لأمته',
 ];
 
 const encouragingMessages = [
-  '💪 أنت تقوم بعمل رائع! استمر بهذه الطاقة!',
-  '🔥 هذا هو الروح! أنت على الطريق الصحيح!',
-  '⭐ كل جلسة دراسة تقربك من أحلامك!',
-  '🚀 أنت تحرز تقدماً حقيقياً! لا تستسلم!',
+  '✨ أنت تقوم بعمل عظيم. استمر بهذا الجد والاجتهاد',
+  '🌟 كل ساعة تدرسها اليوم هي استثمار في غدك',
+  '💡 أنت على الطريق الصحيح. لا تستسلم',
+  '🎯 تركيزك الآن سيحمل ثماره غداً',
+  '🌱 كل خطوة صغيرة تقربك من أحلامك',
+  '💪 أنت أقوى مما تتخيل. استمر',
+];
+
+const reminderMessages = [
+  'تذكر: وقتك ثمين. استثمره فيما ينفعك',
+  'هل تشعر بالتركيز؟ رائع! استمر في هذه الحالة',
+  'خذ نفساً عميقاً وركز. أنت تستطيع',
+  'تذكر هدفك. لماذا بدأت؟ استمر لتحقيقه',
+  'الآن هو الوقت المناسب. لا تؤجل',
 ];
 
 interface MotivationalAlertsProps {
@@ -34,25 +45,32 @@ interface MotivationalAlertsProps {
 
 export default function MotivationalAlerts({ isSessionActive = false, sessionType = 'study' }: MotivationalAlertsProps) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [showManualAlert, setShowManualAlert] = useState(false);
 
   useEffect(() => {
     if (!isSessionActive) return;
 
     const interval = setInterval(() => {
       if (sessionType === 'study') {
-        const randomMessage = harshMessages[Math.floor(Math.random() * harshMessages.length)];
+        const allMessages = [
+          ...spiritualMessages.map(msg => ({ message: msg, type: 'spiritual' as const })),
+          ...reminderMessages.map(msg => ({ message: msg, type: 'reminder' as const })),
+        ];
+        
+        const randomItem = allMessages[Math.floor(Math.random() * allMessages.length)];
         const newAlert: Alert = {
           id: Date.now().toString(),
-          message: randomMessage,
-          type: 'harsh',
+          message: randomItem.message,
+          type: randomItem.type,
           timestamp: new Date(),
         };
         setAlerts((prev) => [...prev, newAlert]);
 
+        // Play gentle notification sound
+        playGentleSound();
+
         setTimeout(() => {
           setAlerts((prev) => prev.filter((a) => a.id !== newAlert.id));
-        }, 8000);
+        }, 10000);
       }
     }, 180000); // Every 3 minutes during study session
 
@@ -63,19 +81,20 @@ export default function MotivationalAlerts({ isSessionActive = false, sessionTyp
     setAlerts((prev) => prev.filter((a) => a.id !== id));
   };
 
-  const triggerHarshAlert = () => {
-    const randomMessage = harshMessages[Math.floor(Math.random() * harshMessages.length)];
+  const triggerSpiritualAlert = () => {
+      const randomMessage = spiritualMessages[Math.floor(Math.random() * spiritualMessages.length)];
     const newAlert: Alert = {
       id: Date.now().toString(),
       message: randomMessage,
-      type: 'harsh',
+      type: 'spiritual',
       timestamp: new Date(),
     };
     setAlerts((prev) => [...prev, newAlert]);
+    SoundGenerator.playMeditationBell();
 
     setTimeout(() => {
       setAlerts((prev) => prev.filter((a) => a.id !== newAlert.id));
-    }, 8000);
+    }, 10000);
   };
 
   const triggerEncouragingAlert = () => {
@@ -87,10 +106,16 @@ export default function MotivationalAlerts({ isSessionActive = false, sessionTyp
       timestamp: new Date(),
     };
     setAlerts((prev) => [...prev, newAlert]);
+    SoundGenerator.playSoftChime();
 
     setTimeout(() => {
       setAlerts((prev) => prev.filter((a) => a.id !== newAlert.id));
-    }, 6000);
+    }, 8000);
+  };
+
+  const playGentleSound = () => {
+    // Play subtle alert sound for motivational reminders
+    SoundGenerator.playSubtleAlert();
   };
 
   return (
@@ -101,16 +126,20 @@ export default function MotivationalAlerts({ isSessionActive = false, sessionTyp
           <div
             key={alert.id}
             className={`p-4 rounded-lg border-l-4 shadow-lg animate-in slide-in-from-top-2 fade-in ${
-              alert.type === 'harsh'
-                ? 'bg-red-50 border-red-600 text-red-800'
-                : 'bg-green-50 border-green-600 text-green-800'
+              alert.type === 'spiritual'
+                ? 'bg-blue-50 border-blue-600 text-blue-800'
+                : alert.type === 'encouraging'
+                ? 'bg-green-50 border-green-600 text-green-800'
+                : 'bg-amber-50 border-amber-600 text-amber-800'
             }`}
           >
             <div className="flex items-start gap-3">
-              <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
+              <Heart size={20} className="flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="font-semibold text-sm">{alert.type === 'harsh' ? '⚠️ تحذير صارم' : '✨ تشجيع'}</p>
-                <p className="text-sm mt-1">{alert.message}</p>
+                <p className="font-semibold text-sm">
+                  {alert.type === 'spiritual' ? '📖 تذكير روحي' : alert.type === 'encouraging' ? '✨ تشجيع' : '💭 تذكير'}
+                </p>
+                <p className="text-sm mt-1 leading-relaxed">{alert.message}</p>
               </div>
               <button
                 onClick={() => removeAlert(alert.id)}
@@ -124,29 +153,29 @@ export default function MotivationalAlerts({ isSessionActive = false, sessionTyp
       </div>
 
       {/* Control Panel */}
-      <div className="bg-white rounded-2xl border-2 border-red-200 p-8 shadow-lg">
-        <h2 className="text-3xl font-bold text-slate-800 mb-2">⚡ التنبيهات التحفيزية</h2>
-        <p className="text-slate-600 mb-6">احصل على تنبيهات صارمة لتبقى مركزاً على أهدافك</p>
+      <div className="bg-white rounded-2xl border-2 border-blue-200 p-6 md:p-8 shadow-lg">
+        <h2 className="text-2xl md:text-3xl font-bold text-slate-800 mb-2">💭 التنبيهات التربوية</h2>
+        <p className="text-slate-600 mb-6 text-sm md:text-base">تنبيهات روحية وتشجيعية لتبقى مركزاً على أهدافك وتذكرك بمسؤوليتك أمام الله</p>
 
         <div className="space-y-3">
           <Button
-            onClick={triggerHarshAlert}
-            className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-semibold transition-all"
+            onClick={triggerSpiritualAlert}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-all text-sm md:text-base"
           >
-            🔥 إرسال تحذير صارم
+            📖 تذكير روحي
           </Button>
 
           <Button
             onClick={triggerEncouragingAlert}
-            className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition-all"
+            className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition-all text-sm md:text-base"
           >
-            💪 إرسال رسالة تشجيع
+            ✨ رسالة تشجيع
           </Button>
         </div>
 
-        <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-4 mt-6 border-l-4 border-red-600">
-          <p className="text-red-700 font-semibold text-sm">
-            💡 نصيحة: التنبيهات الصارمة تُرسل تلقائياً كل 3 دقائق أثناء جلسة الدراسة. يمكنك أيضاً إرسالها يدوياً!
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 mt-6 border-l-4 border-blue-600">
+          <p className="text-blue-700 font-semibold text-xs md:text-sm leading-relaxed">
+            💡 التنبيهات الروحية تُرسل تلقائياً كل 3 دقائق أثناء جلسة الدراسة. يمكنك أيضاً إرسالها يدوياً متى شئت!
           </p>
         </div>
       </div>
