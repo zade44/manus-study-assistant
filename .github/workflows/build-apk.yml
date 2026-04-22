@@ -10,20 +10,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
+    - name: Checkout
       uses: actions/checkout@v4
 
-    - name: Set up Node.js
+    - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '18'
-        cache: 'npm'
 
-    - name: Set up Java 17
+    - name: Setup Java
       uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      with:
+        api-level: 33
+        build-tools-version: '33.0.0'
+
+    - name: Install Cordova
+      run: npm install -g cordova
 
     - name: Install dependencies
       run: npm install
@@ -31,19 +39,26 @@ jobs:
     - name: Build web
       run: npm run build
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
+    - name: Create Cordova project
+      run: |
+        cordova create cordova-app com.manus.studyassistant "Manus Study Assistant"
+        cd cordova-app
+        cordova platform add android@latest
+
+    - name: Copy web build to Cordova
+      run: |
+        rm -rf cordova-app/www/*
+        cp -r dist/* cordova-app/www/
 
     - name: Build APK
-      working-directory: ./android
       run: |
-        chmod +x gradlew
-        ./gradlew assembleDebug
+        cd cordova-app
+        cordova build android --release
 
     - name: Upload APK
       if: success()
       uses: actions/upload-artifact@v4
       with:
-        name: manus-study-assistant-debug
-        path: android/app/build/outputs/apk/debug/app-debug.apk
+        name: manus-study-assistant
+        path: cordova-app/platforms/android/app/build/outputs/apk/release/app-release.apk
         retention-days: 30
